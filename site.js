@@ -15,6 +15,8 @@ const drawings={
   arrow:'M4 12h16m-7-7 7 7-7 7',
   external:'M5 19 19 5M6 5h13v13',
   down:'m6 9 6 6 6-6',
+  right:'m9 6 6 6-6 6',
+  store:'M3 10V7l2-4h14l2 4v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM4 13v8h16v-8M9 10V7l1-4m5 7V7l-1-4m-5 18v-5h6v5',
   up:'M12 20V4m-7 7 7-7 7 7',
   menu:'M3 7h18M3 17h18',
   close:'m5 5 14 14m0-14L5 19',
@@ -36,7 +38,7 @@ document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=svg(node.d
 // Decorative contours are generated locally, with no animation or external assets.
 for (let i=0;i<32;i++) {
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-  path.setAttribute('d',`M60 ${580+i*4} C570 ${390+i*9},770 ${850-i*14},1080 ${360+i*4} S1410 ${280-i*13},1680 ${80+i*9}`);
+  path.setAttribute('d',`M-20 ${580+i*5} C430 ${455+i*9},680 ${840-i*12},1020 ${370+i*6} S1450 ${365-i*13},1640 ${44+i*8}`);
   get('#strands-paths').append(path);
 }
 
@@ -52,6 +54,9 @@ function toggleMenu(open) {
 toggleMenu(false);
 mobile.addEventListener('change',()=>toggleMenu(false));
 menu.onclick=()=>toggleMenu(navigation.hidden);
+document.addEventListener('focusin',event=>{
+  if (mobile.matches && !navigation.hidden && event.target!==menu && !navigation.contains(event.target)) toggleMenu(false);
+});
 document.addEventListener('click',event=>{
   if (mobile.matches && !event.composedPath().includes(menu) && !navigation.hidden) toggleMenu(false);
 });
@@ -66,20 +71,30 @@ document.addEventListener('keydown',event=>{
 const stores=[
   {
     name:'Nova Store',icon:'orbit',proxy:'Прокси 01',lots:46,
-    totals:{7:[42890,54,11800],30:[184250,218,48310],90:[510820,603,136410]},
+    totals:{7:[42890,54,11800],30:[184250,218,48310],90:[510820,603,136410]},previousQuarter:417300,
     orders:[
       ['Telegram Stars','AutoStars','Ждём ответ','Покупатель получил запрос на подтверждение получателя. После ответа «+» плагин проверит лимит выдачи.'],
       ['eSIM для поездки','AppRoute Reseller','Выдан','Поставщик подтвердил покупку. Данные eSIM отправлены в переписку оплаченного заказа.'],
       ['Пополнение Steam','Пополнение Steam','На проверке','Логин подтверждён. Продавец проверяет расчёт поставщика перед оплатой.']
+    ],
+    replies:[
+      ['Как подтвердить получателя Stars?', 'Здравствуйте! Проверьте имя получателя в сообщении выше. Если всё верно, пришлите «+» в этот чат.'],
+      ['Где найти мою eSIM?', 'Здравствуйте! Данные для установки eSIM уже в чате этого заказа. Откройте предыдущее сообщение с инструкцией.'],
+      ['Уже можно проверить баланс Steam?', 'Здравствуйте! Мы приняли ваш логин и проверяем сумму пополнения. Сообщим в этом чате, когда деньги поступят.']
     ]
   },
   {
     name:'Pixel Market',icon:'game',proxy:'Прокси 02',lots:28,
-    totals:{7:[25600,32,7350],30:[108900,138,28470],90:[322670,402,86700]},
+    totals:{7:[25600,32,7350],30:[108900,138,28470],90:[322670,402,86700]},previousQuarter:302500,
     orders:[
-      ['Бронь на вечер','Бронирование Steam','На проверке','Место зарезервировано. Продавец сверяет срок и подтверждает начало брони.'],
+      ['Бронь на вечер','Бронь Steam','На проверке','Место зарезервировано. Продавец сверяет срок и подтверждает начало брони.'],
       ['Аренда на сутки','Аренда Steam','Выдан','Покупатель получил доступ на оплаченный срок. Перед окончанием аренды придёт напоминание.'],
       ['Ваучер','AppRoute Reseller','Выдан','Стоимость закупки уложилась в лимит. Плагин отправил ваучер в чат покупателя.']
+    ],
+    replies:[
+      ['Место на вечер ещё свободно?', 'Здравствуйте! Место уже за вами. Мы сверим время начала брони и пришлём подтверждение сюда.'],
+      ['Сколько времени я смогу играть?', 'Здравствуйте! Доступ выдан на сутки. Перед окончанием аренды вам придёт напоминание.'],
+      ['Куда придёт ваучер?', 'Здравствуйте! Ваучер уже отправлен в чат этого заказа. Посмотрите, пожалуйста, сообщение выше.']
     ]
   }
 ];
@@ -102,14 +117,14 @@ function sampleDays(total,weights) {
 function dailyRevenue() {
   // The periods share their final days. Each segment adds up to the displayed total.
   const totals=store.totals;
-  const lastWeek=store===stores[0]?[41,34,52,48,61,55,67]:[62,58,68,33,45,51,54];
-  const earlier=[13,16,15,21,30,26,28,21,24,36,32,40,39,48,40,36,42,37,44,55,52,61,51];
+  const lastWeek=store===stores[0]?[48,54,66,59,68,81,91]:[62,58,68,33,45,51,54];
+  const earlier=[14,20,19,31,34,30,23,26,38,53,50,43,47,59,73,62,47,52,66,76,71,61,52];
   const month=store===stores[0]?earlier:earlier.slice().reverse();
   return [
     ...sampleDays(totals[90][0]-totals[30][0],Array.from({length:60},(_,i)=>month[i%month.length]+15)),
     ...sampleDays(totals[30][0]-totals[7][0],month),
     ...sampleDays(totals[7][0],lastWeek)
-  ].slice(-period);
+  ];
 }
 
 function showDay(index) {
@@ -131,17 +146,25 @@ function draw(days) {
   get('#orders').textContent=orders;
   get('#profit').textContent=rub(profit);
   get('#lots').textContent=store.lots;
-  const values=dailyRevenue();
+  const history=dailyRevenue();
+  const values=history.slice(-period);
+  const previous=period===90?store.previousQuarter:history.slice(-period*2,-period).reduce((a,b)=>a+b,0);
+  const change=revenue/previous-1;
+  const growth=get('#growth');
+  growth.textContent=change.toLocaleString('ru-RU',{style:'percent',signDisplay:'always',maximumFractionDigits:1});
+  growth.title='По сравнению с предыдущим периодом ('+rub(previous)+')';
+  growth.classList.toggle('negative',change<0);
   const max=Math.max(...values);
   series=values.map((sales,i)=>({
     x:8+484*i/(period-1),y:142-128*sales/max,sales,
     label:daysFormat.format(Date.UTC(2026,10,31-period+i))
   }));
   let path='M8 '+series[0].y;
+  const slope=j=>((series[j+1] || series[j]).y-(series[j-1] || series[j]).y)/6;
   for (let i=1;i<period;i++) {
     const prev=series[i-1],next=series[i];
-    const mid=(prev.x+next.x)/2;
-    path+=` C${mid} ${prev.y} ${mid} ${next.y} ${next.x} ${next.y}`;
+    const step=(next.x-prev.x)/3;
+    path+=` C${prev.x+step} ${prev.y+slope(i-1)} ${next.x-step} ${next.y-slope(i)} ${next.x} ${next.y}`;
   }
   get('#line').setAttribute('d',path);
   get('#area').setAttribute('d',path+' V148H8Z');
@@ -170,7 +193,29 @@ inspect.onpointerleave=()=>{if (document.activeElement!==inspect) showDay(period
 inspect.onblur=()=>showDay(period-1);
 document.querySelectorAll('[data-days]').forEach(button=>button.onclick=()=>draw(button.dataset.days));
 
-// Store selection is available from every screen and resets the previous bid draft.
+// Example conversations stay local. Each question follows the selected order.
+let orderIndex=0;
+const draft=get('#draft');
+function showQuestion() {
+  get('#customer').textContent='Покупатель · '+store.orders[orderIndex][0];
+  get('#question').textContent=store.replies[orderIndex][0];
+  get('#suggestion').hidden=true;
+  get('#suggest').hidden=false;
+  draft.value='';
+}
+get('#suggest').onclick=()=>{
+  draft.value=store.replies[orderIndex][1];
+  get('#suggest').hidden=true;
+  get('#suggestion').hidden=false;
+  draft.focus({preventScroll:true});
+};
+get('#next-question').onclick=()=>{
+  selectOrder((orderIndex+1)%store.orders.length);
+  get('#demo-status').textContent=get('#question').textContent;
+  get('#suggest').focus({preventScroll:true});
+};
+
+// Store selection is available from every screen and resets the previous drafts.
 const storeButton=get('#switch-store');
 const storeList=get('#store-list');
 const orderList=get('#order-list');
@@ -188,6 +233,8 @@ function showScreen(next) {
   }
 }
 function selectOrder(index) {
+  orderIndex=index;
+  showQuestion();
   const [,plugin,,description]=store.orders[index];
   for (const [i,button] of Array.from(orderList.children).entries()) {
     button.setAttribute('aria-pressed',String(i===index));
@@ -234,7 +281,21 @@ for (const example of stores) {
   };
   storeList.append(item);
 }
-tabButtons.forEach(button=>button.onclick=()=>showScreen(button.dataset.screen));
+tabButtons.forEach((button,i)=>{
+  button.onclick=()=>showScreen(button.dataset.screen);
+  button.onkeydown=event=>{
+    const next={
+      ArrowLeft:(i+tabButtons.length-1)%tabButtons.length,
+      ArrowRight:(i+1)%tabButtons.length,
+      Home:0,End:tabButtons.length-1
+    }[event.key];
+    if (next===undefined) return;
+    event.preventDefault();
+    tabButtons[next].focus();
+    showScreen(tabButtons[next].dataset.screen);
+  };
+});
+get('#try-operator').onclick=()=>showScreen('operator');
 storeButton.onclick=()=>showScreen(get('#stores').hidden?'stores':screen);
 get('#demo').addEventListener('keydown',event=>{
   if (event.key==='Escape' && !get('#stores').hidden) {
@@ -316,24 +377,25 @@ get('#reset-ad').onclick=()=>{resetAd();get('#ad-lots input').focus({preventScro
 // Add one row per plugin: name, category, icon key, summary, setup, workflow.
 // Categories, counts, modal details and the search index come from these rows.
 const plugins=[
-  ['AutoStars','Выдача','star','Отправляйте Telegram Stars, когда покупатель подтвердит получателя.','Подключите KRAB.GG или адаптер и укажите количество Stars на один лот.','Покупатель отправляет @username и подтверждает его знаком +. Выдачу сверх установленного лимита продавец проверяет вручную.'],
-  ['AutoSMM','Выдача','chart','Соберите ссылки от покупателей и отслеживайте статус заказов у SMM-поставщика.','Нужны адрес и ключ SMM API, ID услуги и количество единиц на один лот.','Покупатель присылает ссылку и подтверждает её. В чате можно запросить #статус и, если поддерживается, #рефилл.'],
-  ['AppRoute Reseller','Выдача','sim','Отправляйте ваучеры и данные eSIM в чат после оплаты заказа.','Укажите ключ AppRoute, привяжите позицию каталога и задайте предел закупки.','После оплаты покупатель получает данные в чате GGsel. Неясный результат закупки требует сверки у поставщика.'],
-  ['Аренда Steam','Steam','game','Выдайте свободный аккаунт на оплаченный срок и напомните о возврате.','Настройте пул аккаунтов и свяжите его с лотом GGsel.','Заказ занимает свободное место на оплаченный срок. При нехватке мест продавец увидит очередь.'],
-  ['Бронирование Steam','Steam','time','Зарезервируйте место на выбранное число часов и следите за сроком брони.','Добавьте ресурсы бронирования, выберите товар и укажите длительность.','Панель учитывает занятость ресурса и время окончания брони. Доступ покупателю выдаёт продавец.'],
-  ['Пополнение Steam','Steam','wallet','Проверьте логин покупателя и ограничьте сумму пополнения.','Подключите NS.Gifts. Укажите сумму в долларах и предел списания.','Покупатель присылает логин Steam и подтверждает его знаком +. Оплата по умолчанию остаётся под контролем продавца.'],
-  ['Offline Activite','Steam','disc','Отслеживайте сроки офлайн-доступов и заказы, требующие проверки.','Настройте доступы и привязки товаров в разделе Offline Activite.','Продавец видит выданные доступы, оставшийся срок и заказы, требующие проверки.'],
-  ['Roblox Game Pass','Каталог','game','Проверьте игровые пропуски и соберите их в каталог для своих игр Roblox.','Укажите ключ Roblox Open Cloud и настройте данные игры в панели.','Проверьте параметры пропуска перед добавлением в каталог. Эта проверка не совершает покупку.'],
-  ['Автоматизация','Магазин','bolt','Настройте автоответы в чатах и управляйте лотами по расписанию.','Подключите магазин, настройте шаблоны, бота и нужные правила.','Новые сообщения попадают в панель, а типовые вопросы обрабатываются по заданным правилам.'],
-  ['Реклама','Магазин','promo','Добавляйте сразу несколько лотов в рекламу и смотрите дневной отчёт: ставка, расход, продажи и чистая прибыль после закупки.','Подключите GGsel и при необходимости укажите закупку в карточке лота. Для ставки нужен публичный ID товара.','Укажите период и дневную ставку в долларах, проверьте итог по каждому лоту и сверяйте дневной результат с GGsel.'],
-  ['Отзывы','Магазин','chat','Соберите отзывы о магазине и подготовьте ответы покупателям.','Подключите GGsel. Для публикации ответа понадобится адаптер кабинета.','Прочитайте отзыв и подготовьте ответ по шаблону. Автоматические ответы включаются отдельно.'],
-  ['Контроль остатков','Магазин','layers','Следите за запасом активных лотов и получайте предупреждения в панель и Telegram до обнуления.','Подключите GGsel, задайте порог остатка в штуках и включите дублирование в Telegram при необходимости.','При снижении остатка до порога приходит предупреждение; повторное сработает после пополнения выше порога.'],
-  ['Правила автоответов','Магазин','chat','Приветствуйте новых покупателей и отвечайте по ключевым словам с привязкой к отдельным лотам.','Подключите GGsel, задайте приоритет правил, фразы и переменные {order}, {product}, {lot}, {quantity}.','Срабатывает одно правило с наибольшим приоритетом и паузой против спама, не мешая активной автовыдаче.'],
-  ['Ежедневный отчёт','Аналитика','chart','Получайте в Telegram сводку за вчера: заказы, выручку и чистую прибыль в рублях или долларах.','Подключите GGsel и Telegram-бота, выберите время отправки, часовой пояс и валюту отчёта.','После обновления продаж бот отправляет сводку с учётом закупки и комиссии; пример виден прямо в панели.']
+  ['AutoStars','Выдача','star','Выдавайте Telegram Stars после подтверждения имени получателя.','Подключите KRAB.GG или адаптер и укажите количество Stars на один лот.','Покупатель отправляет @username и подтверждает его знаком +. Выдачу сверх установленного лимита продавец проверяет вручную.'],
+  ['AutoSMM','Выдача','chart','Собирайте ссылки у покупателей и проверяйте статус заказа у SMM-поставщика.','Нужны адрес и ключ SMM API, ID услуги и количество единиц на один лот.','Покупатель присылает ссылку и подтверждает её. В чате можно запросить #статус и, если поддерживается, #рефилл.'],
+  ['AppRoute Reseller','Выдача','sim','Отправляйте ваучеры и данные eSIM в чат оплаченного заказа.','Укажите ключ AppRoute, привяжите позицию каталога и задайте предел закупки.','После оплаты покупатель получает данные в чате GGsel. Неясный результат закупки требует сверки у поставщика.'],
+  ['Аренда Steam','Steam','game','Выдавайте свободный аккаунт на нужный срок с напоминанием о возврате.','Настройте пул аккаунтов и свяжите его с лотом GGsel.','Заказ занимает свободное место на оплаченный срок. При нехватке мест продавец увидит очередь.'],
+  ['Бронь Steam','Steam','time','Бронируйте аккаунты на выбранные часы и следите за занятостью.','Добавьте ресурсы бронирования, выберите товар и укажите длительность.','Панель учитывает занятость ресурса и время окончания брони. Доступ покупателю выдаёт продавец.'],
+  ['Пополнение Steam','Steam','wallet','Проверяйте логин покупателя и ограничивайте сумму пополнения.','Подключите NS.Gifts. Укажите сумму в долларах и предел списания.','Покупатель присылает логин Steam и подтверждает его знаком +. Оплата по умолчанию остаётся под контролем продавца.'],
+  ['Offline Activite','Steam','disc','Управляйте офлайн-доступом и выдачей кодов Steam Guard в чате заказа.','Настройте доступы и привязки товаров в разделе Offline Activite.','Покупатель запрашивает код Steam Guard в чате. Продавец видит сроки доступа и заказы, требующие ручной проверки.'],
+  ['Roblox Game Pass','Roblox','game','Проверяйте игровые пропуски и собирайте их в каталог для своих игр Roblox.','Укажите ключ Roblox Open Cloud и настройте данные игры в панели.','Проверьте параметры пропуска перед добавлением в каталог. Эта проверка не совершает покупку.'],
+  ['Автоматизация','Магазин','bolt','Включайте и отключайте лоты по расписанию, настраивайте работу чатов.','Подключите магазин, настройте шаблоны, бота и нужные правила.','Новые сообщения попадают в панель, а типовые вопросы обрабатываются по заданным правилам.'],
+  ['Реклама','Магазин','promo','Задавайте групповые ставки для лотов и отслеживайте дневной ROI.','Подключите GGsel и при необходимости укажите закупку в карточке лота. Для ставки нужен публичный ID товара.','Укажите срок и ставку в долларах, проверьте сумму по каждому лоту. В отчёте за день сопоставьте расходы, продажи, прибыль после закупки и ROI.'],
+  ['Отзывы','Магазин','chat','Собирайте отзывы о магазине и готовьте ответы по шаблону.','Подключите GGsel. Для публикации ответа понадобится адаптер кабинета.','Прочитайте отзыв и подготовьте ответ по шаблону. Автоматические ответы включаются отдельно.'],
+  ['Контроль остатков','Магазин','layers','Получайте уведомления в панели и Telegram, когда товар заканчивается.','Подключите GGsel, задайте порог остатка в штуках и включите дублирование в Telegram при необходимости.','Когда остаток опустится до порога, придёт предупреждение. Следующее возможно после пополнения выше порога.'],
+  ['Правила автоответов','Магазин','chat','Приветствуйте покупателей и отвечайте по ключевым словам для каждого лота.','Подключите GGsel, задайте приоритет правил, фразы и переменные {order}, {product}, {lot}, {quantity}.','Срабатывает одно правило с наибольшим приоритетом и паузой против спама, не мешая активной автовыдаче.'],
+  ['Ежедневный отчёт','Аналитика','chart','Получайте в Telegram сводку по заказам, выручке и чистой прибыли за вчера.','Подключите GGsel и Telegram-бота, выберите время отправки, часовой пояс и валюту отчёта.','После обновления продаж бот отправляет сводку с учётом закупки и комиссии. Пример виден прямо в панели.']
 ];
 let group='Все';
 const catalog=get('#catalog'),search=get('#query'),dialog=get('#plugin-dialog');
 const normalize=text=>text.toLowerCase().replaceAll('ё','е').trim();
+const categories=[...new Set(plugins.map(entry=>entry[1]))];
 const index=plugins.map(([name,category,,copy,setup,flow])=>normalize([name,category,copy,setup,flow].join(' ')));
 
 function details([name,category,icon,copy,setup,flow]) {
@@ -341,6 +403,19 @@ function details([name,category,icon,copy,setup,flow]) {
   panel.innerHTML='<div class="plugin-top"><span class="symbol">'+svg(icon)+'</span>'+category+'</div>'+
     '<h2 id="plugin-name">'+name+'</h2><p>'+copy+'</p>'+
     '<h3>Как это работает</h3><p>'+flow+'</p><h3>Как подключить</h3><p>'+setup+'</p>';
+  const trial=get('#try-plugin');
+  const example=stores.find(shop=>shop.orders.some(order=>order[1]===name));
+  const target=name==='Реклама'?'ads':name==='Ежедневный отчёт'?'analytics':example?'queue':null;
+  trial.hidden=!target;
+  trial.textContent=example?'Посмотреть заказ в демо':target==='ads'?'Рассчитать ставку в демо':'Открыть аналитику в демо';
+  trial.onclick=()=>{
+    dialog.close();
+    if (example) {
+      if (store!==example) changeStore(example);
+      selectOrder(example.orders.findIndex(order=>order[1]===name));
+    }
+    showScreen(target);
+  };
   dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -352,7 +427,7 @@ function filter() {
     const [name,category,icon,copy]=entry;
     if ((group!=='Все' && group!==category) || !words.every(word=>index[i].includes(word))) continue;
     const card=document.createElement('button');
-    card.className='plugin tint'+(i%4);
+    card.className='plugin tint'+categories.indexOf(category);
     card.type='button';
     card.setAttribute('aria-haspopup','dialog');
     card.innerHTML='<span class="plugin-top"><span class="symbol">'+svg(icon)+'</span>'+category+
@@ -365,7 +440,7 @@ function filter() {
   for (const button of get('#filters').children) button.setAttribute('aria-pressed',String(button.dataset.group===group));
 }
 
-for (const label of ['Все',...new Set(plugins.map(p=>p[1]))]) {
+for (const label of ['Все',...categories]) {
   const button=document.createElement('button');
   const count=document.createElement('span');
   count.textContent=label==='Все'?plugins.length:plugins.filter(p=>p[1]===label).length;
@@ -381,7 +456,7 @@ dialog.onclick=event=>{
   if (event.clientX<left || event.clientX>right || event.clientY<top || event.clientY>bottom) dialog.close();
 };
 get('#reset').onclick=()=>{group='Все';search.value='';filter();search.focus();};
-search.oninput=()=>{group='Все';filter();};
+search.oninput=filter;
 filter();
 changeStore(store);
 
