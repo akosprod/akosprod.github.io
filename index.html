@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7faf9">
-  <meta name="description" content="akosgg — панель продавца GGsel для ПК и VPS. Посмотрите на примере магазина, как устроены заказы, реклама и аналитика. Выберите плагины и оставьте заявку на подписку.">
-  <title>akosgg — панель продавца GGsel</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://185-255-132-103.sslip.io/api/subscription; base-uri 'none'; object-src 'none'; form-action 'self'">
+  <meta name="description" content="Управляйте магазинами GGsel в akosgg. Попробуйте ИИ-оператора, рассчитайте рекламу и выберите плагины для выдачи заказов. Для Windows, Linux и VPS.">
+  <title>akosgg — управление магазинами GGsel</title>
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="site.css">
   <script defer src="site.js"></script>
@@ -14,49 +15,50 @@
 <a class="skip" href="#content">Перейти к содержанию</a>
 <header class="wrap header">
   <a class="brand" href="#top"><img src="mark.svg" alt="" width="34" height="34">akosgg</a>
+  <button id="menu-button" aria-expanded="false" aria-controls="navigation" aria-label="Меню" data-icon="menu" hidden></button>
   <nav id="navigation" aria-label="Разделы сайта">
-    <a href="#overview">Возможности</a>
     <a href="#demo">Демо</a>
+    <a href="#overview">Возможности</a>
     <a href="#plugins">Плагины</a>
     <a href="#plans">Подписка</a>
     <a href="#faq">Вопросы</a>
   </nav>
   <a class="button dark" href="#plans">Подключиться <span data-icon="external"></span></a>
-  <button id="menu-button" aria-expanded="false" aria-controls="navigation" aria-label="Меню" data-icon="menu" hidden></button>
 </header>
 <main id="content">
   <section class="hero" aria-labelledby="heading">
     <svg class="ribbon" viewBox="0 0 1600 670" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="strands">
-          <stop stop-color="#35be94" stop-opacity="0"/>
-          <stop offset=".42" stop-color="#35be94"/>
-          <stop offset="1" stop-color="#279fa9"/>
+          <stop stop-color="#8872fb" stop-opacity="0"/>
+          <stop offset=".46" stop-color="#7359f0"/>
+          <stop offset=".75" stop-color="#769bff"/>
+          <stop offset="1" stop-color="#9171fa"/>
         </linearGradient>
       </defs>
       <g fill="none" stroke="url(#strands)" id="strands-paths"></g>
     </svg>
     <div class="wrap spotlight">
       <div class="intro">
-        <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Для продавцов цифровых товаров</p>
-        <h1 id="heading">Магазин GGsel<br><em>в одной панели</em></h1>
-        <p class="lead">Управляйте лотами и чатами, следите за прибылью и&nbsp;поручайте выдачу заказов плагинам akosgg.</p>
+        <a class="release" href="#demo" id="try-operator"><span data-icon="sparkles"></span>ИИ-оператор в akosgg 1.9.2<span data-icon="right"></span></a>
+        <h1 id="heading">Магазины GGsel<br><em>в одной панели</em></h1>
+        <p class="lead">Поручите плагинам выдачу заказов, отвечайте в&nbsp;чатах и&nbsp;следите за чистой прибылью с&nbsp;учётом закупки и&nbsp;рекламы.</p>
         <div class="actions">
-          <a class="button accent" href="#plans">Выбрать подписку <span data-icon="arrow"></span></a>
-          <a class="button outline" href="#plugins"><span data-icon="grid"></span>Каталог плагинов</a>
+          <a class="button accent" href="#plans">Оставить заявку <span data-icon="arrow"></span></a>
+          <a class="button outline" href="#plugins"><span data-icon="grid"></span>14 плагинов</a>
         </div>
         <p class="platform">
-          <span data-icon="desktop"></span>Windows и Linux
-          <span class="divider" aria-hidden="true"></span>
-          <span data-icon="server"></span>Свой VPS на Ubuntu
+          <span><span data-icon="desktop"></span>Windows и Linux</span>
+          <span><span data-icon="send"></span>Telegram</span>
+          <span><span data-icon="window"></span>Chromium и Edge</span>
         </p>
       </div>
 
-      <section id="demo" class="demo" aria-label="Интерактивная демонстрация панели на тестовых данных">
+      <section id="demo" class="demo" aria-label="Интерактивная демонстрация панели на тестовых данных" tabindex="-1">
         <div class="demo-bar">
           <button type="button" id="switch-store" aria-controls="stores" aria-expanded="false">
             <span class="avatar" data-icon="orbit"></span>
-            <span><b id="store-name">Nova Store</b><small>Сменить магазин</small></span>
+            <b id="store-name">Nova Store</b><span class="sr">Сменить магазин</span>
             <span data-icon="down"></span>
           </button>
           <span class="demo-label"><i aria-hidden="true"></i>Демо<span>&nbsp;панели</span></span>
@@ -65,13 +67,17 @@
           <button type="button" data-screen="analytics" aria-pressed="true" aria-controls="analytics"><span data-icon="chart"></span>Аналитика</button>
           <button type="button" data-screen="queue" aria-pressed="false" aria-controls="queue"><span data-icon="box"></span>Заказы</button>
           <button type="button" data-screen="ads" aria-pressed="false" aria-controls="ads"><span data-icon="promo"></span>Реклама</button>
+          <button type="button" data-screen="operator" aria-pressed="false" aria-controls="operator"><span data-icon="sparkles"></span><span class="operator-label">ИИ-оператор</span><span class="short-label" aria-hidden="true">ИИ</span></button>
         </div>
         <div class="demo-view">
           <div id="analytics">
             <div class="metrics">
               <div>
                 <span>Выручка</span>
-                <strong id="revenue" aria-live="polite">184 250 ₽</strong>
+                <div class="amount" aria-live="polite">
+                  <strong id="revenue">184 250 ₽</strong>
+                  <span id="growth"></span>
+                </div>
               </div>
               <div class="ranges" role="group" aria-label="Период примера">
                 <button type="button" aria-pressed="false" data-days="7">7 дн.</button>
@@ -83,15 +89,20 @@
               <svg class="graph" viewBox="0 0 500 148" aria-hidden="true" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="tint" x2="0" y2="1">
-                    <stop stop-color="#38f3b4" stop-opacity=".36"/>
-                    <stop offset="1" stop-color="#38f3b4" stop-opacity=".01"/>
+                    <stop stop-color="#9275ff" stop-opacity=".53"/>
+                    <stop offset="1" stop-color="#7753fc" stop-opacity=".02"/>
+                  </linearGradient>
+                  <linearGradient id="curve">
+                    <stop stop-color="#7c83ff"/>
+                    <stop offset=".62" stop-color="#a385ff"/>
+                    <stop offset="1" stop-color="#c5a6ff"/>
                   </linearGradient>
                 </defs>
-                <path stroke="#354850" stroke-dasharray="3 5" d="M0 20h500M0 60h500M0 100h500M0 140h500"/>
+                <path stroke="#ffffff24" stroke-dasharray="3 5" d="M0 20h500M0 60h500M0 100h500M0 140h500"/>
                 <path id="area" fill="url(#tint)"/>
-                <path id="line" stroke="#52efb9" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
-                <path id="guide" stroke="#9cd6c6" stroke-dasharray="3 4"/>
-                <circle id="dot" r="8" cx="492" cy="12" fill="#66ffcb" stroke="#153c36" stroke-width="5"/>
+                <path id="line" stroke="url(#curve)" stroke-width="3" vector-effect="non-scaling-stroke" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+                <path id="guide" stroke="#bca9ff" stroke-dasharray="3 4"/>
+                <circle id="dot" r="5" cx="492" cy="12" fill="#a386ff" stroke="white" stroke-width="2.5"/>
               </svg>
               <input type="range" id="inspect" min="0" max="29" value="29" aria-label="Выручка по дням, выберите день">
               <span class="point-label" aria-hidden="true"></span>
@@ -100,13 +111,28 @@
             <dl class="stats">
               <div><dt><span data-icon="box"></span>Заказы</dt><dd id="orders">218</dd></div>
               <div><dt><span data-icon="wallet"></span>Прибыль</dt><dd id="profit">48 310 ₽</dd></div>
-              <div><dt><span data-icon="layers"></span>Активные лоты</dt><dd id="lots">46</dd></div>
+              <div><dt><span data-icon="layers"></span>Лоты<span class="sr"> в продаже</span></dt><dd id="lots">46</dd></div>
             </dl>
           </div>
           <section id="queue" hidden aria-labelledby="queue-head">
             <h2 id="queue-head">Последние заказы</h2>
             <div id="order-list" class="demo-list" role="group" aria-label="Выберите заказ"></div>
             <div id="order-info" class="order-info" aria-live="polite"></div>
+          </section>
+          <section id="operator" hidden aria-labelledby="operator-head">
+            <h2 id="operator-head">ИИ-оператор</h2>
+            <p class="demo-help">Попробуйте ответить покупателю. В демо используются готовые примеры.</p>
+            <div class="conversation">
+              <b id="customer"></b>
+              <p id="question"></p>
+            </div>
+            <button type="button" class="button accent" id="suggest"><span data-icon="sparkles"></span>Подготовить ответ</button>
+            <div id="suggestion" hidden>
+              <label for="draft">Ваш ответ <span>Черновик</span></label>
+              <textarea rows="3" maxlength="600" id="draft" aria-describedby="draft-hint" spellcheck="false"></textarea>
+              <p id="draft-hint" class="demo-hint">Можно отредактировать. Покупателю ничего не отправлено.</p>
+            </div>
+            <button type="button" id="next-question"><span data-icon="refresh"></span>Другой вопрос</button>
           </section>
           <section id="stores" hidden aria-labelledby="stores-head">
             <h2 id="stores-head">Сменить магазин</h2>
@@ -161,33 +187,33 @@
 
   <section class="wrap features" id="overview" aria-label="Возможности панели">
     <article>
-      <span class="symbol" data-icon="sparkles"></span>
-      <h2>Студия лотов</h2>
-      <p>Подготовьте описание и обложку с ИИ. Проверьте черновик перед публикацией.</p>
+      <span class="symbol" data-icon="store"></span>
+      <h2>Несколько магазинов</h2>
+      <p>Назначьте каждому аккаунту GGsel свой прокси. Все магазины принимают заказы одновременно.</p>
     </article>
     <article>
-      <span class="symbol" data-icon="wallet"></span>
-      <h2>Прибыль с заказа</h2>
-      <p>Укажите закупку и комиссию, чтобы увидеть прибыль в рублях или долларах.</p>
+      <span class="symbol" data-icon="sparkles"></span>
+      <h2>ИИ-оператор</h2>
+      <p>Встроенный ИИ меняет настройки и добавляет ключи по просьбе в чате. Ответ покупателю вставляет как черновик.</p>
     </article>
     <article>
       <span class="symbol" data-icon="send"></span>
-      <h2>Чаты в Telegram</h2>
-      <p>Получайте уведомления о продажах и отвечайте покупателям с телефона.</p>
+      <h2>Telegram и Mini App</h2>
+      <p>Telegram-бот сообщит о продаже. В Mini App можно проверить лоты и ответить покупателю с телефона.</p>
     </article>
     <article>
-      <span class="symbol" data-icon="window"></span>
-      <h2>Виджет для Chrome</h2>
-      <p>Рассчитайте маржу на странице лота GGsel. Калькулятор работает без ключа.</p>
+      <span class="symbol" data-icon="server"></span>
+      <h2>VPS по коду AK3</h2>
+      <p>Подключитесь напрямую по HTTPS без SSH-туннеля. Одного короткого кода достаточно. VPS работает и при выключенном ПК.</p>
     </article>
   </section>
 
   <section class="wrap section" id="plugins" aria-labelledby="plugin-heading">
-    <p class="eyebrow"><span data-icon="grid"></span>Каталог</p>
+    <p class="eyebrow"><span data-icon="grid"></span>Каталог плагинов</p>
     <div class="catalog-heading">
       <div>
-        <h2 id="plugin-heading">Плагины akosgg</h2>
-        <p>Откройте плагин, чтобы посмотреть сценарий и условия подключения.</p>
+        <h2 id="plugin-heading">Что можно автоматизировать</h2>
+        <p>Выберите плагин и посмотрите, как он работает и что нужно для подключения.</p>
       </div>
       <label class="search">
         <span data-icon="search"></span>
@@ -218,13 +244,8 @@
   <section class="wrap plans" id="plans" aria-labelledby="plan-heading">
     <div class="plan-intro">
       <p class="eyebrow"><span class="signal" aria-hidden="true"></span>Подписка на akosgg</p>
-      <h2 id="plan-heading">Как подключиться</h2>
-      <ol>
-        <li><b>Выберите срок</b><p>Оставьте имя в Telegram. Доступ к магазину для заявки не нужен.</p></li>
-        <li><b>Согласуйте условия</b><p>Оператор напишет вам в Telegram и уточнит стоимость. Оплаты на сайте нет.</p></li>
-        <li><b>Проверьте статус</b><p>После подтверждения здесь появится дата окончания подписки. Вернитесь в этот же браузер для продления.</p></li>
-      </ol>
-      <p class="fine">Автопродления нет. VPS и услуги внешних поставщиков оплачиваются отдельно по их тарифам.</p>
+      <h2 id="plan-heading">Подключите магазин</h2>
+      <p class="plan-note">Оператор согласует с вами стоимость в Telegram. Платить на сайте не нужно.</p>
     </div>
     <div class="signup">
       <div id="receipt" hidden>
@@ -253,12 +274,23 @@
           </span>
         </label>
         <p id="renew-hint" hidden>Свяжемся с вами по прежнему контакту в Telegram. Новый срок начнётся после окончания текущего или со дня подтверждения, если подписка уже закончится.</p>
-        <label class="consent"><input type="checkbox" name="consent" required><span>Соглашаюсь на обработку контакта для связи по заявке согласно <a href="privacy.html#subscription" target="_blank" rel="noopener">политике конфиденциальности</a>.</span></label>
+        <div class="agreement">
+          <label class="consent"><input type="checkbox" name="consent" required>Соглашаюсь на обработку контакта для связи по заявке.</label>
+          <a href="privacy.html#subscription" target="_blank" rel="noopener">Политика конфиденциальности <span data-icon="external"></span></a>
+        </div>
         <button class="button accent" type="submit" disabled><span id="submit-label">Оставить заявку</span><span data-icon="arrow"></span></button>
       </form>
       <button class="text-btn" type="button" id="back-to-receipt" hidden>Вернуться к подписке</button>
       <p id="status" role="status"></p>
       <noscript>Для оформления заявки включите JavaScript.</noscript>
+    </div>
+    <div class="plan-steps">
+      <ol>
+        <li><b>Выберите срок</b><p>Для заявки достаточно имени в Telegram. Доступ к магазину не понадобится.</p></li>
+        <li><b>Сохраните номер заявки</b><p>Номер и статус появятся здесь. До активации заявку можно отозвать.</p></li>
+        <li><b>Получите доступ</b><p>После подтверждения оператором вы увидите срок подписки. Для продления вернитесь в этот же браузер.</p></li>
+      </ol>
+      <p class="fine">Автопродления нет. VPS и услуги внешних поставщиков оплачиваются отдельно по их тарифам.</p>
     </div>
   </section>
 
@@ -274,11 +306,19 @@
       </details>
       <details>
         <summary>Что входит в подписку?</summary>
-        <p>Панель продавца и каталог плагинов. Вы можете запустить akosgg на компьютере с Windows или Linux либо на своём VPS с Ubuntu. Для некоторых плагинов потребуется отдельный аккаунт у поставщика.</p>
+        <p>Панель продавца и 14 плагинов. Есть приложения для Windows и Linux. Для круглосуточной работы подойдёт свой VPS с Ubuntu. Для некоторых плагинов потребуется отдельный аккаунт у поставщика.</p>
+      </details>
+      <details>
+        <summary>Как помогает ИИ-оператор?</summary>
+        <p>В чате панели можно попросить ИИ изменить настройки или сохранить ключи подключения. В переписке с покупателем ИИ вставляет готовый ответ в поле ввода. Вы можете отредактировать его и сами решаете, когда отправить. А в студии лотов ИИ помогает подготовить описание и обложку.</p>
+      </details>
+      <details>
+        <summary>Что умеет расширение для Chromium и Edge?</summary>
+        <p>Виджет на странице товара GGsel рассчитывает маржу даже без ключа. Подключите панель, чтобы сохранять закупку, видеть продажи и отвечать покупателям из браузера.</p>
       </details>
       <details>
         <summary>Что происходит при смене магазина?</summary>
-        <p>Для каждого аккаунта GGsel можно указать отдельный прокси. Все включённые магазины продолжают обрабатывать заказы одновременно, а переключатель меняет только магазин в текущей вкладке. <a href="#demo" id="show-stores">Смените магазин в демо</a> и сравните заказы или выручку.</p>
+        <p>Все включённые магазины продолжают обрабатывать заказы. Переключатель меняет магазин только в текущей вкладке.<br><a href="#demo" id="show-stores">Сменить магазин в демо ↗</a></p>
       </details>
       <details>
         <summary>Будут ли заказы обрабатываться при выключенном ПК?</summary>
